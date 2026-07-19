@@ -1,0 +1,181 @@
+{
+  "name": "My workflow 3",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 7
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        -336
+      ],
+      "id": "01e49644-1581-4568-8226-2a5ecf13155d",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e5c09483-e4dc-4801-bfd4-2c4ec4f4d518",
+              "name": "slip.advice",
+              "value": "={{ $json.slip.advice }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        448,
+        -336
+      ],
+      "id": "bfab9400-d8b0-4996-83e6-96b69da6d9d2",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "url": "\thttps://api.adviceslip.com/advice",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        224,
+        -336
+      ],
+      "id": "9a370215-c057-4f08-a6e3-3d44338d6585",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "C:\\Users\\Filho\\.n8n-files\\conselhos3.csv",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        1120,
+        -336
+      ],
+      "id": "4e3e732c-3553-4087-9995-ffb2678680d4",
+      "name": "Read/Write Files from Disk"
+    },
+    {
+      "parameters": {
+        "fileSelector": "C:\\Users\\Filho\\.n8n-files\\conselhos3.csv",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        672,
+        -336
+      ],
+      "id": "cd1ab5bf-2497-4509-925b-1c5063278927",
+      "name": "Read/Write Files from Disk1",
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Pega o conteúdo do arquivo antigo (se existir)\nlet conteudoAntigo = '';\ntry {\n  const buffer = await this.helpers.getBinaryDataBuffer(0, 'data');\n  conteudoAntigo = buffer.toString('utf-8');\n} catch (e) {\n  // Se o arquivo ainda não existe (primeira execução), começa com o cabeçalho\n  conteudoAntigo = 'advice';\n}\n\n// Pega o novo conselho vindo do HTTP Request\nconst novoConselho = $('HTTP Request').item.json.slip.advice;\n\n// Escapa aspas duplas, seguindo o padrão CSV\nconst linhaNova = `\"${novoConselho.replace(/\"/g, '\"\"')}\"`;\n\n// Junta o conteúdo antigo com a linha nova\nconst conteudoFinal = conteudoAntigo.trim() + '\\n' + linhaNova;\n\nconst binaryData = await this.helpers.prepareBinaryData(\n  Buffer.from(conteudoFinal, 'utf-8'),\n  'conselhos.csv',\n  'text/csv'\n);\n\nreturn [{\n  json: {},\n  binary: {\n    data: binaryData\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        896,
+        -336
+      ],
+      "id": "c1ccb8d2-d39c-430e-b9e1-91e9dfa6cdb6",
+      "name": "Code in JavaScript"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk": {
+      "main": [
+        []
+      ]
+    },
+    "Read/Write Files from Disk1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "68379ea6-cbff-43b2-affe-49023b8db27c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "9aa0649446026ac8176baed82d807dcf898807af246ff26e81c12891d9740816"
+  },
+  "nodeGroups": [],
+  "id": "7MAlrpehIgei58wQ",
+  "tags": []
+}
